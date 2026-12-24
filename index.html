@@ -79,7 +79,9 @@ a{color:inherit}
 .page.noanim{transition:none!important;animation:none!important}
 .page.on{transform:none;visibility:visible;transition:none;animation:zoomin .35s cubic-bezier(.2,.8,.2,1)}
 @keyframes zoomin{from{transform:scale(.4);opacity:0;border-radius:24px}to{transform:none;opacity:1;border-radius:0}}
-.page>header{position:sticky;top:0;z-index:2;background:var(--pg);color:var(--pi);padding:calc(6px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 14px max(16px,env(safe-area-inset-left));box-shadow:0 3px 0 var(--r)}
+.page>.pb{margin-top:var(--hh,120px)}
+/* a fixed, solid, full-width bar at the top: iOS treats it like an app's own top bar and does not frost it */
+.page>header{position:fixed;top:0;left:0;right:0;display:block;max-height:40vh;z-index:2;background:var(--pg);color:var(--pi);padding:calc(6px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 14px max(16px,env(safe-area-inset-left));box-shadow:0 3px 0 var(--r)}
 .page h1 i{font-style:normal;color:var(--r)}
 .page h1{font:900 clamp(34px,9vw,52px)/1.05 "Playfair Display",Georgia,serif;margin:6px 0 0}
 .page h1 small{display:block;font:500 14px/1.4 Montserrat,system-ui,sans-serif;color:var(--mute);margin-top:4px}
@@ -111,7 +113,7 @@ a{color:inherit}
 <div id="space" aria-hidden="true"></div>
 
 <style>
-.app{--sbx:14px}
+.app{--sbx:20px}
 .topbar{position:fixed;top:0;left:0;right:0;z-index:4;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:start;gap:8px;padding:calc(10px + var(--sbx,0px) + env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) 0 max(10px,env(safe-area-inset-left));pointer-events:none}
 .ttl{pointer-events:auto;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation;margin:0;font:400 clamp(36px,10vw,60px)/1.1 "Parisienne","Snell Roundhand",cursive;color:#fff;letter-spacing:0;text-shadow:0 1px 2px rgba(20,12,16,.8),0 0 10px rgba(20,12,16,.6),0 2px 18px rgba(20,12,16,.4);padding-top:2px}
 .ib{display:flex;flex-direction:column;gap:1px;padding:4px 2px;color:#fff;text-shadow:0 1px 2px rgba(20,12,16,.75),0 0 8px rgba(20,12,16,.5);font:500 11px/1.35 Montserrat,system-ui,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -415,6 +417,7 @@ $('b-info').innerHTML=`<h2>Emergency</h2><p class="note">Free from any phone in 
 
 /* routing: #flights etc. opens a page; no hash is the street */
 let viaStreet=false;
+{const ro=new ResizeObserver(es=>{for(const e of es){const h=e.target;h.parentElement.style.setProperty('--hh',h.getBoundingClientRect().height+'px')}});document.querySelectorAll('.page>header').forEach(h=>ro.observe(h))}
 function route(){const id=location.hash.slice(1);let open=null;for(const c of CATS){const p=$('p-'+c[0]),on=c[0]===id;p.classList.toggle('on',on);if(on)open=p}document.documentElement.classList.toggle('locked',!!open);if(open){open.scrollTop=0;setTimeout(()=>open.querySelector('.back').focus({preventScroll:true}),460)}}
 addEventListener('hashchange',route);route();
 /* swipe right on a page: it follows the finger, and past a third of the screen (or a quick flick) it slides away to the home page */
