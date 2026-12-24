@@ -158,6 +158,7 @@ a{color:inherit}
 .scs [data-sc] i{font-style:normal;font-weight:400;font-size:12px;opacity:.6;margin-left:auto}
 .scs [data-sc]:active{background:rgba(208,17,49,.1)}
 .scs [data-sc].on{background:#d01131;color:#eff1f3}.scs [data-sc].on span{border-color:#eff1f3}
+.ver{margin:28px 0 0;text-align:center;font-size:11px;opacity:.45}
 .dd .dm{font-weight:700;color:var(--pi)}
 .tsep{border:0;border-top:1px dashed var(--line);margin:18px 0 16px}
 .pb .th{margin:0 0 14px;line-height:1.25}.th .sub{display:block;margin-top:0;line-height:1.3}.th .tm,.th .td2{font-size:14px;font-weight:400}.th .td2{color:var(--mute)}
@@ -413,11 +414,13 @@ $('b-food').innerHTML=`<h2>Dishes to try</h2><div class="dish">${TRIP.dishes.map
 $('b-info').innerHTML=`<h2>Emergency</h2><p class="note">Free from any phone in Austria</p><div class="sos">${TRIP.sos.map(s=>`<a href="tel:${s[0]}"><b>${s[0]}</b><span>${esc(s[1])}</span></a>`).join('')}</div>
 <h2>SGD to Euro</h2><div class="card fx"><label class="fxr"><span class="cur">S$</span><input id="fxs" type="text" inputmode="decimal" autocomplete="off" value="10" aria-label="Singapore dollars"><span class="cc">SGD</span></label><div class="fxeq" aria-hidden="true">=</div><label class="fxr"><span class="cur">€</span><input id="fxe" type="text" inputmode="decimal" autocomplete="off" aria-label="Euros"><span class="cc">EUR</span></label><p class="fxrate" id="fxrate"></p><div class="fxq" id="fxq"></div></div>
 <h2>Phrases</h2><div class="card"><dl class="ph">${TRIP.phrases.map(p=>`<dt>${esc(p[0])}</dt><dd>${esc(p[1])}</dd>`).join('')}</dl></div>
-<h2>Good to know</h2><div class="card"><ul class="tips">${TRIP.tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>`;
+<h2>Good to know</h2><div class="card"><ul class="tips">${TRIP.tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div><p class="ver" id="appver"></p>`;
 
 /* routing: #flights etc. opens a page; no hash is the street */
 let viaStreet=false;
 {const ro=new ResizeObserver(es=>{for(const e of es){const h=e.target;h.parentElement.style.setProperty('--hh',h.getBoundingClientRect().height+'px')}});document.querySelectorAll('.page>header').forEach(h=>ro.observe(h))}
+/* app version, shown at the bottom of the Info page (matches the offline cache name) */
+const APPVER='16';{const v=document.getElementById('appver');if(v)v.textContent='Version '+APPVER}
 function route(){const id=location.hash.slice(1);let open=null;for(const c of CATS){const p=$('p-'+c[0]),on=c[0]===id;p.classList.toggle('on',on);if(on)open=p}document.documentElement.classList.toggle('locked',!!open);if(open){open.scrollTop=0;setTimeout(()=>open.querySelector('.back').focus({preventScroll:true}),460)}}
 addEventListener('hashchange',route);route();
 /* swipe right on a page: it follows the finger, and past a third of the screen (or a quick flick) it slides away to the home page */
