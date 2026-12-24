@@ -743,8 +743,11 @@ function layout(){
  cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
  const c=cam(),L=c.tall?LAY.tall:LAY.wide,u=c.tall?Math.min(W,H*.45):Math.min(H,W*.56);
  const wmax=Math.max(...L.map(x=>x[4]));
+ /* phone: centre the whole group of signs (top of the first to bottom of the last) on the screen, kept clear of the top bar */
+ let dy=0;if(c.tall){let t0=1e9,b0=-1e9;for(const[k,,,fy,fw2]of L){const w=fw2*u,h=w*SIGNIMG[k][1]/SIGNIMG[k][0];t0=Math.min(t0,fy*H);b0=Math.max(b0,fy*H+h)}
+  const tb=document.querySelector('.topbar'),minTop=(tb?tb.getBoundingClientRect().bottom:60)+14;const rest=D0*OV*H;/* at rest the view sits this much lower */dy=Math.max(H/2-(t0+b0)/2,minTop-t0)-rest}
  for(const[k,s,fx,fy,fw2]of L){
-  const o=SIGN.find(x=>x.k===k),w=fw2*u,h=w*SIGNIMG[k][1]/SIGNIMG[k][0],cx=fx*W,top=fy*H,sc=w/240;
+  const o=SIGN.find(x=>x.k===k),w=fw2*u,h=w*SIGNIMG[k][1]/SIGNIMG[k][0],cx=fx*W,top=fy*H+dy,sc=w/240;
   o.a.style.zIndex=o.arm.style.zIndex=2+Math.round(fw2*100);/* nearer (larger) signs sit in front */
   o.a.style.width=w+'px';o.a.style.height=h+'px';o.a.style.left=(cx-w/2)+'px';o.a.style.top=top+'px';
   const kpm=w/2.2,wall=Math.max(-20,Math.min(W+20,c.CX+s*4*kpm*(c.tall?1.25:1)));
