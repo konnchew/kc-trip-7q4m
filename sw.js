@@ -1,5 +1,5 @@
 // Offline support. The app itself is cached on first visit; documents are cached the first time each one is opened.
-const C='austria-trip-v11',FILES=['./','./index.html','./manifest.webmanifest','./icon-180.png','./icon-512.png'];
+const C='austria-trip-v12',FILES=['./','./index.html','./manifest.webmanifest','./icon-180.png','./icon-512.png'];
 // kept on the phone in the background after the first visit, so the hearts street also works without a signal
 const LATER=['./art/street-phone-day-heart.webp','./art/street-phone-night-heart.webp','./art/street-phone-day-plants.webp','./art/street-phone-night-plants.webp'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(FILES).then(()=>c.addAll(LATER).catch(()=>{})))).then(()=>self.skipWaiting()))});
