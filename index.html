@@ -16,7 +16,7 @@ if(navigator.standalone||matchMedia('(display-mode: standalone)').matches)docume
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" as="image" href="art/facade.webp" fetchpriority="high">
 <script>/* start downloading the street picture for this screen and time straight away, alongside the facade */
-(()=>{const h=new Date().getHours(),n=h>=18||h<6,t=innerWidth<innerHeight,l=document.createElement('link');l.rel='preload';l.as='image';l.fetchPriority='high';let sc=0;try{sc=+(localStorage.getItem('aus-sc')||(localStorage.getItem('aus-hz')==='1'?1:0))||0}catch(e){}l.href='art/street-'+(t?'phone':'wide')+'-'+(n?'night':'day')+(['','-heart','-plants','-plants'][sc]||'')+'.webp';document.head.appendChild(l)})()</script>
+(()=>{const h=new Date().getHours(),n=h>=18||h<6,t=innerWidth<innerHeight,l=document.createElement('link');l.rel='preload';l.as='image';l.fetchPriority='high';let sc=0;try{sc=+(localStorage.getItem('aus-sc')||(localStorage.getItem('aus-hz')==='1'?1:0))||0}catch(e){}l.href='art/street-'+(t?'phone':'wide')+'-'+(n?'night':'day')+(['','-heart','-plants','-final'][sc]||'')+'.webp';document.head.appendChild(l)})()</script>
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-180.png">
 <style>
@@ -161,6 +161,8 @@ a{color:inherit}
 .scs [data-sc]:active{background:rgba(208,17,49,.1)}
 .scs [data-sc].on{background:#d01131;color:#eff1f3}.scs [data-sc].on span{border-color:#eff1f3}
 .ver{margin:28px 0 0;text-align:center;font-size:11px;opacity:.45}
+/* final scene: only the street and its question. The title stays invisible but can still be held to open the scene menu */
+.clean #signs{display:none}.clean .topbar .ib{visibility:hidden}.clean .topbar .ttl{opacity:0}
 .dd .dm{font-weight:700;color:var(--pi)}
 .tsep{border:0;border-top:1px dashed var(--line);margin:18px 0 16px}
 .pb .th{margin:0 0 14px;line-height:1.25}.th .sub{display:block;margin-top:0;line-height:1.3}.th .tm,.th .td2{font-size:14px;font-weight:400}.th .td2{color:var(--mute)}
@@ -422,7 +424,7 @@ $('b-info').innerHTML=`<h2>Emergency</h2><p class="note">Free from any phone in 
 let viaStreet=false;
 {const ro=new ResizeObserver(es=>{for(const e of es){const h=e.target;h.parentElement.style.setProperty('--hh',h.getBoundingClientRect().height+'px')}});document.querySelectorAll('.page>header').forEach(h=>ro.observe(h))}
 /* app version, shown at the bottom of the Info page (matches the offline cache name) */
-const APPVER='17';{const v=document.getElementById('appver');if(v)v.textContent='Version '+APPVER}
+const APPVER='18';{const v=document.getElementById('appver');if(v)v.textContent='Version '+APPVER}
 function route(){const id=location.hash.slice(1);let open=null;for(const c of CATS){const p=$('p-'+c[0]),on=c[0]===id;p.classList.toggle('on',on);if(on)open=p}document.documentElement.classList.toggle('locked',!!open);if(open){open.scrollTop=0;setTimeout(()=>open.querySelector('.back').focus({preventScroll:true}),460)}}
 addEventListener('hashchange',route);route();
 /* swipe right on a page: it follows the finger, and past a third of the screen (or a quick flick) it slides away to the home page */
@@ -790,11 +792,13 @@ function initGL(){
 }
 /* painted street (art/street-*.webp). The one for the current time loads first; the other follows quietly for dusk and dawn. */
 const PAINT={tall:{day:'art/street-phone-day.webp',night:'art/street-phone-night.webp'},wide:{day:'art/street-wide-day.webp',night:'art/street-wide-night.webp'}};
-/* street scenes, in order. Scene 4 (final) uses the plants pictures until its own pictures arrive */
-const SCENE_SUFFIX=['','-heart','-plants','-plants'];
+/* street scenes, in order. Scene 4 (final) is the proposal: its own pictures, and no signs or top bar */
+const SCENE_SUFFIX=['','-heart','-plants','-final'];
+const CLEAN_SCENE=3,setClean=()=>document.documentElement.classList.toggle('clean',SCENE===CLEAN_SCENE);
 const sceneSet=i=>{const x=SCENE_SUFFIX[i];return i?{tall:{day:`art/street-phone-day${x}.webp`,night:`art/street-phone-night${x}.webp`},wide:{day:`art/street-wide-day${x}.webp`,night:`art/street-wide-night${x}.webp`}}:PAINT};
 let SCENE=0;try{SCENE=+(localStorage.getItem('aus-sc')||(localStorage.getItem('aus-hz')==='1'?1:0))||0}catch(e){}
 if(!(SCENE>=0&&SCENE<SCENE_SUFFIX.length))SCENE=0;
+setClean();
 const loadImg=src=>new Promise((ok,no)=>{const i=new Image();i.decoding='async';i.onload=()=>ok(i);i.onerror=no;i.src=src});
 function crop(){const iw=day?(day.naturalWidth||day.width):1,ih=day?(day.naturalHeight||day.height):1,pa=W/(H*OV),ia=iw/ih;return ia>pa?[pa/ia,1]:[1,ia/pa]}
 function upload(){if(!gl)return;[day,nightC].forEach((img,i)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,TX[i]);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE)})}
@@ -866,7 +870,7 @@ async function setScene(i){i=+i;if(i===SCENE||!(i>=0&&i<SCENE_SUFFIX.length))ret
  const P=sceneSet(i),set=cam().tall?P.tall:P.wide,first=NIGHT>=.5?'night':'day';
  try{await loadImg(set[first])}catch(e){}/* have the new picture ready before the doors close */
  if(location.hash){history.replaceState(null,'',location.pathname+location.search);dispatchEvent(new HashChangeEvent('hashchange'))}
- replay();await paint();t0=performance.now()}/* doors start opening once the new street is on screen */
+ replay();setClean();await paint();t0=performance.now()}/* doors start opening once the new street is on screen */
 /* SECRET MENU: press and hold the "Austria" title for 2 seconds */
 const scmEl=()=>document.getElementById('scm');
 function openScenes(){const scm=scmEl();scm.querySelectorAll('[data-sc]').forEach(b=>b.classList.toggle('on',+b.dataset.sc===SCENE));scm.hidden=false;requestAnimationFrame(()=>requestAnimationFrame(()=>scm.classList.add('show')))}
@@ -898,7 +902,7 @@ requestAnimationFrame(()=>setTimeout(async()=>{
   <button type="button" data-sc="0"><span>1</span>Original street</button>
   <button type="button" data-sc="1"><span>2</span>Hearts</button>
   <button type="button" data-sc="2"><span>3</span>Plants &amp; flowers</button>
-  <button type="button" data-sc="3"><span>4</span>Final scene<i>pictures to come</i></button>
+  <button type="button" data-sc="3"><span>4</span>Final scene<i>no signs</i></button>
 </div></div>
 
 
