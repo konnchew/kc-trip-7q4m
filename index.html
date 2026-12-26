@@ -422,10 +422,13 @@ $('b-info').innerHTML=`<h2>Emergency</h2><p class="note">Free from any phone in 
 
 /* routing: #flights etc. opens a page; no hash is the street */
 let viaStreet=false;
-{const ro=new ResizeObserver(es=>{for(const e of es){const h=e.target;h.parentElement.style.setProperty('--hh',h.getBoundingClientRect().height+'px')}});document.querySelectorAll('.page>header').forEach(h=>ro.observe(h))}
+{const ro=new ResizeObserver(es=>{for(const e of es){const h=e.target;h.parentElement.style.setProperty('--hh',h.offsetHeight+'px')}});document.querySelectorAll('.page>header').forEach(h=>ro.observe(h))}
 /* app version, shown at the bottom of the Info page (matches the offline cache name) */
-const APPVER='18';{const v=document.getElementById('appver');if(v)v.textContent='Version '+APPVER}
-function route(){const id=location.hash.slice(1);let open=null;for(const c of CATS){const p=$('p-'+c[0]),on=c[0]===id;p.classList.toggle('on',on);if(on)open=p}document.documentElement.classList.toggle('locked',!!open);if(open){open.scrollTop=0;setTimeout(()=>open.querySelector('.back').focus({preventScroll:true}),460)}}
+const APPVER='19';{const v=document.getElementById('appver');if(v)v.textContent='Version '+APPVER}
+/* re-measure each header whenever a page opens (fonts or the iOS top spacing can change its height) */
+const fitHeaders=()=>document.querySelectorAll('.page>header').forEach(h=>h.parentElement.style.setProperty('--hh',h.offsetHeight+'px'));
+addEventListener('resize',fitHeaders);document.fonts&&document.fonts.ready.then(fitHeaders);
+function route(){const id=location.hash.slice(1);let open=null;for(const c of CATS){const p=$('p-'+c[0]),on=c[0]===id;p.classList.toggle('on',on);if(on)open=p}document.documentElement.classList.toggle('locked',!!open);if(open){fitHeaders();open.scrollTop=0;setTimeout(()=>open.querySelector('.back').focus({preventScroll:true}),460)}}
 addEventListener('hashchange',route);route();
 /* swipe right on a page: it follows the finger, and past a third of the screen (or a quick flick) it slides away to the home page */
 document.querySelectorAll('.page').forEach(pg=>{
